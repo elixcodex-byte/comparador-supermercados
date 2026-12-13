@@ -98,6 +98,7 @@ async function loadData(){
   dbResult(sb.from("store_products").select("*").order("created_at"))
  ]);
  categoryRows=cats;supermarketRows=stores;
+ for(const c of cats){if(!categories.some(x=>norm(x)===norm(c.name)))categories.push(c.name)}
  const catMap=new Map(cats.map(x=>[x.id,x.name])),storeMap=new Map(stores.map(x=>[x.id,x.name]));
  data=products.map(p=>({id:p.id,name:p.name,category:catMap.get(p.category_id)||"Otros",category_id:p.category_id,offers:offers.filter(o=>o.product_id===p.id).map(o=>({
   id:o.id,supermarket_id:o.supermarket_id,store:storeMap.get(o.supermarket_id)||"Supermercado",brand:o.brand||"",qty:Number(o.package_quantity)||0,unit:o.package_unit||"",units:Number(o.units_per_pack)||1,price:Number(o.standard_price)||0,previousPrice:o.previous_price==null?null:Number(o.previous_price),promo:o.promo_active&&o.promo_price!=null?Number(o.promo_price):null,promoEndDate:o.promo_ends_at||"",pack:formatPack(o)
