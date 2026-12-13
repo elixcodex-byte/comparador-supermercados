@@ -83,6 +83,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 function promoActive(o){return !!o.promo&&(!o.promoEndDate||o.promoEndDate>=today())}
 function effective(o){return promoActive(o)?Number(o.promo):Number(o.price)}
 function unitCost(o){const q=(Number(o.qty)||0)*(Number(o.units)||1);if(!q)return null;let base=q;if(o.unit==="g")base=q/1000;if(o.unit==="ml")base=q/1000;return base>0?effective(o)/base:null}
+function unitDimension(o){if(["g","kg"].includes(String(o.unit).toLowerCase()))return "weight";if(["ml","l"].includes(String(o.unit).toLowerCase()))return "volume";if(["ud","uds","u","unidad","unidades"].includes(String(o.unit).toLowerCase()))return "count";return null}
 function unitLabel(o){if(o.unit==="g")return "€/kg";if(o.unit==="ml"||o.unit==="l")return "€/l";if(o.unit==="kg")return "€/kg";return "€/unidad"}
 async function initApp(){
  document.getElementById("main-app").style.display="grid";
@@ -129,8 +130,16 @@ function renderProducts(){
  document.getElementById("results-title").textContent=q?'Resultados para «'+document.getElementById("search").value+'»':activeCategory==="Todos"?"Productos para comparar":activeCategory;
  document.getElementById("results-count").textContent=list.length+" productos";const root=document.getElementById("products");
  if(!list.length){root.innerHTML='<div class="empty"><b>No hay productos que coincidan</b>Añade uno nuevo desde el catálogo.</div>';return}
- root.innerHTML=list.map(p=>{const ranked=p.offers.map(o=>({...o,unitCost:unitCost(o)})),comparable=ranked.filter(o=>o.unitCost!==null),min=comparable.length?Math.min(...comparable.map(o=>o.unitCost)):null;
- return '<article class="product"><div class="product-head"><div><div class="product-name">'+esc(p.name)+'</div><div class="product-meta">'+esc(p.category)+' · '+p.offers.length+' supermercados</div></div><span class="product-tag">'+esc(p.category)+'</span></div><div class="offers">'+ranked.map(o=>{const best=min!==null&&o.unitCost!==null&&Math.abs(o.unitCost-min)<.00001,promo=promoActive(o);
+ root.innerHTML=list.map(p=>{const ranked=p.offers.map(o=>({...o,unitCost:unitCost(o)}));
+ const formatted=ranked.filter(o=>o.unitCost!==null),groups={};
+ formatted.forEach(o=>{const key=unitDimension(o);if(key)(groups[key]||(groups[key]=[])).push(o)});
+ const comparableGroup=Object.values(groups).filter(g=>g.length>=2).sort((a,b)=>b.length-a.length)[0]||[];
+ const compareByUnit=comparableGroup.length>=2,compareByPrice=formatted.length===0;
+ const comparable=compareByUnit?comparableGroup:(compareByPrice?ranked:[]);
+ const compareValue=o=>compareByUnit?o.unitCost:effective(o);
+ const min=comparable.length?Math.min(...comparable.map(compareValue)):null;
+ const comparisonNote=compareByUnit?' · Comparación por unidad':compareByPrice?' · Comparación por precio':' · Faltan formatos comparables';
+ return '<article class="product"><div class="product-head"><div><div class="product-name">'+esc(p.name)+'</div><div class="product-meta">'+esc(p.category)+' · '+p.offers.length+' supermercados'+comparisonNote+'</div></div><span class="product-tag">'+esc(p.category)+'</span></div><div class="offers">'+ranked.map(o=>{const best=min!==null&&comparable.includes(o)&&Math.abs(compareValue(o)-min)<.00001,promo=promoActive(o);
  return '<div class="offer '+(best?'best':'')+'"><div class="offer-top"><span>'+esc(o.store)+'</span>'+(best?'<span class="best-label">★ Más barato</span>':'')+'</div><div class="product-meta">'+esc(o.brand||"Marca sin indicar")+'</div><div class="price-line"><span class="price '+(best?'best-price':'')+'">'+money(effective(o))+'</span></div><div class="unit-price">'+(o.unitCost!==null?money(o.unitCost)+' '+unitLabel(o):'Formato pendiente')+'</div><div class="pack-info">'+esc(o.pack||"Formato sin indicar")+'</div>'+(promo?'<div class="promo">⚑ Precio promocional</div><div class="regular">Habitual: '+money(o.price)+'</div>':'')+(o.previousPrice!==null?'<div class="regular">Precio habitual anterior: '+money(o.previousPrice)+'</div>':'')+'</div>'
  }).join("")+'</div></article>'}).join("")
 }
