@@ -4,7 +4,7 @@ Aplicación web personal para comparar productos, formatos y precios entre super
 
 ## Estado actual
 
-Primera maqueta responsive con datos ficticios. El buscador ignora mayúsculas, minúsculas y acentos; la comparación de ejemplo calcula precio por unidad/kg/litro y señala el mínimo. Incluye una primera maqueta de formulario de alta.
+Primera maqueta responsive con datos ficticios. El buscador ignora mayúsculas, minúsculas y acentos; la comparación de ejemplo calcula precio por unidad/kg/litro y señala el mínimo. Incluye formulario de alta y una vista de **gestión del catálogo** para editar fichas de productos genéricos y sus variantes por supermercado sin duplicar el producto.
 
 **Los datos de demostración no son datos reales ni se guardan en Supabase todavía.** La conexión de datos y la importación del Excel se incorporarán después de validar la interfaz.
 
