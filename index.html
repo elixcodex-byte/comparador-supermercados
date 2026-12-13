@@ -53,12 +53,12 @@
       <div class="field"><label>Categoría</label><select name="category"><option>Alimentación</option><option>Bebidas</option><option>Congelados</option><option>Higiene</option><option>Limpieza</option><option>Otros</option></select></div>
       <div class="field"><label>Supermercado</label><input required name="store" placeholder="Ej. Lidl"></div>
       <div class="field"><label>Marca</label><input name="brand" placeholder="Ej. Belbake"></div>
-      <div class="field"><label>Cantidad del envase</label><input name="quantity" type="number" min="0" step="any" placeholder="Ej. 300"></div>
+      <div class="field"><label>Cantidad del envase</label><input name="qty" type="number" min="0" step="any" placeholder="Ej. 300"></div>
       <div class="field"><label>Unidad</label><select name="unit"><option value="">Seleccionar</option><option>g</option><option>kg</option><option>ml</option><option>l</option><option>unidad</option></select></div>
       <div class="field"><label>Unidades por paquete</label><input name="units" type="number" min="1" step="any" value="1"></div>
       <div class="field"><label>Precio habitual (€)</label><input name="price" type="number" min="0" step=".01" placeholder="0,00"></div>
       <div class="field"><label>Precio promocional (€) · opcional</label><input name="promo" type="number" min="0" step=".01" placeholder="0,00"></div>
-      <div class="field"><label>Fin de promoción · opcional</label><input name="promoEnd" type="date"></div>
+      <div class="field"><label>Fin de promoción · opcional</label><input name="promoEndDate" type="date"></div>
     </div><div class="form-actions"><button type="button" class="secondary" onclick="showView('search')">Cancelar</button><button class="add-btn" type="submit">Guardar producto</button></div></form></div>
     <p class="hint">Los datos se guardan en el catálogo compartido y se sincronizan entre tus dispositivos.</p>
   </section>
@@ -101,7 +101,7 @@ async function loadData(){
  for(const c of cats){if(!categories.some(x=>norm(x)===norm(c.name)))categories.push(c.name)}
  const catMap=new Map(cats.map(x=>[x.id,x.name])),storeMap=new Map(stores.map(x=>[x.id,x.name]));
  data=products.map(p=>({id:p.id,name:p.name,category:catMap.get(p.category_id)||"Otros",category_id:p.category_id,offers:offers.filter(o=>o.product_id===p.id).map(o=>({
-  id:o.id,supermarket_id:o.supermarket_id,store:storeMap.get(o.supermarket_id)||"Supermercado",brand:o.brand||"",qty:Number(o.package_quantity)||0,unit:o.package_unit||"",units:Number(o.units_per_pack)||1,price:Number(o.standard_price)||0,previousPrice:o.previous_price==null?null:Number(o.previous_price),promo:o.promo_active&&o.promo_price!=null?Number(o.promo_price):null,promoEndDate:o.promo_ends_at||"",pack:formatPack(o)
+  id:o.id,supermarket_id:o.supermarket_id,store:storeMap.get(o.supermarket_id)||"Supermercado",brand:o.brand||"",qty:Number(o.package_quantity)||0,unit:o.package_unit||"",units:Number(o.units_per_pack)||1,price:Number(o.standard_price)||0,previousPrice:o.previous_price==null?null:Number(o.previous_price),promo:o.promo_active&&o.promo_price!=null?Number(o.promo_price):null,promoStartDate:o.promo_starts_at||"",promoEndDate:o.promo_ends_at||"",pack:formatPack(o)
  }))}));
 }
 function formatPack(o){if(o.package_quantity==null)return "";const q=Number(o.package_quantity),unit=o.package_unit||"";return (Number(o.units_per_pack)>1?"Pack "+o.units_per_pack+" × ":"")+q+" "+unit}
@@ -134,7 +134,7 @@ function renderProducts(){
  return '<div class="offer '+(best?'best':'')+'"><div class="offer-top"><span>'+esc(o.store)+'</span>'+(best?'<span class="best-label">★ Más barato</span>':'')+'</div><div class="product-meta">'+esc(o.brand||"Marca sin indicar")+'</div><div class="price-line"><span class="price '+(best?'best-price':'')+'">'+money(effective(o))+'</span></div><div class="unit-price">'+(o.unitCost!==null?money(o.unitCost)+' '+unitLabel(o):'Formato pendiente')+'</div><div class="pack-info">'+esc(o.pack||"Formato sin indicar")+'</div>'+(promo?'<div class="promo">⚑ Precio promocional</div><div class="regular">Habitual: '+money(o.price)+'</div>':'')+(o.previousPrice!==null?'<div class="regular">Precio habitual anterior: '+money(o.previousPrice)+'</div>':'')+'</div>'
  }).join("")+'</div></article>'}).join("")
 }
-function renderCategories(){const counts=categories.slice(1).map(c=>({name:c,count:data.filter(p=>p.category===c).length,icon:({Alimentación:"🥫",Bebidas:"☕",Limpieza:"🧽",Higiene:"🧴",Congelados:"❄️",Otros:"＋"})[c]}));
+function renderCategories(){const counts=categories.slice(1).map(c=>({name:c,count:data.filter(p=>p.category===c).length,icon:({Alimentación:"🥫",Bebidas:"☕",Limpieza:"🧽",Higiene:"🧴",Congelados:"❄️",Otros:"＋"})[c]||"🛒"}));
  document.getElementById("category-grid").innerHTML=counts.map(c=>'<button class="category-card" data-open-cat="'+esc(c.name)+'"><span class="cat-icon">'+c.icon+'</span><b>'+esc(c.name)+'</b><small>'+c.count+' productos registrados</small></button>').join("");
  document.querySelectorAll("[data-open-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.openCat;renderFilters();showView("search");renderProducts()})}
 function renderManage(){const q=norm(document.getElementById("manage-search").value),list=data.map((p,i)=>({...p,_i:i})).filter(p=>!q||norm(p.name+" "+p.category+" "+p.offers.map(o=>o.store+" "+o.brand).join(" ")).includes(q)),root=document.getElementById("manager-list");
@@ -170,14 +170,14 @@ document.getElementById("add-form").addEventListener("submit",async e=>{
  try{
   const cat=await ensureCategory(fd.get("category"));
   const store=await ensureSupermarket(fd.get("store"));
-  const promo=String(fd.get("promo")||"").trim(),end=String(fd.get("promoEnd")||"").trim();
-  const qty=Number(fd.get("quantity"))||null,unit=fd.get("unit")||null,units=Number(fd.get("units"))||1;
+  const promo=String(fd.get("promo")||"").trim(),end=String(fd.get("promoEndDate")||"").trim();
+  const qty=Number(fd.get("qty"))||null,unit=fd.get("unit")||null,units=Number(fd.get("units"))||1;
   await dbResult(sb.rpc("add_catalog_variant",{
    p_name:name,p_category_id:cat.id,p_supermarket_id:store.id,
    p_brand:String(fd.get("brand")||"").trim()||null,
    p_package_quantity:qty,p_package_unit:unit,p_units_per_pack:units,
    p_standard_price:Number(fd.get("price")),p_promo_price:promo?Number(promo):null,
-   p_promo_starts_at:null,p_promo_ends_at:end||null
+   p_promo_starts_at:fd.get("promoStartDate")||null,p_promo_ends_at:end||null
   }));
   form.reset();await loadData();renderAll();showView("search");document.getElementById("search").value=name;renderProducts();toast("Producto guardado y sincronizado");
  }catch(err){
