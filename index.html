@@ -107,7 +107,7 @@ const categories=["Todos","Alimentación","Bebidas","Limpieza","Higiene","Congel
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR"});
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function promoActive(o){return !!o.promo&&(!o.promoEndDate||o.promoEndDate>=today())}
 function effective(o){return promoActive(o)?Number(o.promo):Number(o.price)}
 function unitCost(o){const q=(Number(o.qty)||0)*(Number(o.units)||1);if(!q)return null;let base=q;if(o.unit==="g")base=q/1000;if(o.unit==="ml")base=q/1000;return base>0?effective(o)/base:null}
@@ -193,7 +193,7 @@ function openProductEditor(index){
  const p=data[index];if(!p)return;const root=document.getElementById("product-editor"),catOpts=categories.slice(1);
  root.innerHTML='<div class="detail-panel"><div class="manager-card-head"><div><h2>Ficha de '+esc(p.name)+'</h2><p>Modifica el producto genérico y cada variante por separado.</p></div><button class="secondary" id="close-editor">Cerrar</button></div><form id="generic-edit" class="form-grid"><div class="field"><label>Nombre genérico</label><input name="name" required value="'+esc(p.name)+'"></div><div class="field"><label>Categoría</label><select name="category">'+catOpts.map(c=>'<option '+(p.category===c?'selected':'')+'>'+esc(c)+'</option>').join("")+'</select></div><div class="field full" style="display:flex;justify-content:flex-end"><button class="add-btn">Guardar datos generales</button></div></form><div class="section-heading"><h3>Versiones por supermercado ('+p.offers.length+')</h3></div><div id="variant-editors">'+p.offers.map((o,j)=>variantEditor(o,j)).join("")+'</div><div class="section-heading"><h3>Añadir otro supermercado</h3></div><div id="new-variant">'+variantEditor({store:"",brand:"",pack:"",qty:"",unit:"",units:1,price:"",promo:"",promoEndDate:""},-1)+'</div><div class="manager-actions"><button class="add-btn" id="add-variant" type="button">＋ Añadir supermercado</button></div></div>';
  document.getElementById("close-editor").onclick=()=>root.innerHTML="";
- document.getElementById("generic-edit").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{const cat=await ensureCategory(fd.get("category"));await dbResult(sb.from("products").update({name:fd.get("name").trim(),category_id:cat.id}).eq("id",p.id));await loadData();renderAll();openProductEditor(index);toast("Ficha actualizada")}catch(err){alert("No se ha podido guardar: "+err.message)}};
+ document.getElementById("generic-edit").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{const productId=p.id,cat=await ensureCategory(fd.get("category"));await dbResult(sb.from("products").update({name:fd.get("name").trim(),category_id:cat.id}).eq("id",productId));await loadData();renderAll();const nextIndex=data.findIndex(x=>x.id===productId);if(nextIndex>=0)openProductEditor(nextIndex);toast("Ficha actualizada")}catch(err){alert("No se ha podido guardar: "+err.message)}};
  root.querySelectorAll("[data-save-variant]").forEach(b=>b.onclick=()=>saveVariant(index,Number(b.dataset.saveVariant)));
  document.getElementById("add-variant").onclick=()=>saveVariant(index,-1)
 }
@@ -202,6 +202,7 @@ async function saveVariant(index,j){
  const p=data[index],form=document.querySelector('[data-variant-form="'+(j<0?"new":j)+'"]');if(!form.reportValidity())return;const fd=new FormData(form);
  try{
   const store=await ensureSupermarket(fd.get("store")),promo=fd.get("promo"),end=fd.get("promoEndDate");
+  if(j<0&&p.offers.some(o=>o.supermarket_id===store.id))throw new Error("Este producto ya tiene una variante de ese supermercado. Puedes editarla desde su ficha.");
   const payload={owner_id:currentUser.id,product_id:p.id,supermarket_id:store.id,brand:fd.get("brand").trim()||null,package_quantity:Number(fd.get("qty"))||null,package_unit:fd.get("unit")||null,units_per_pack:Number(fd.get("units"))||1,standard_price:Number(fd.get("price")),promo_price:promo?Number(promo):null,promo_active:!!promo&&(!end||end>=today()),promo_ends_at:end||null};
   if(j<0)await dbResult(sb.from("store_products").insert(payload));else{delete payload.owner_id;delete payload.product_id;await dbResult(sb.from("store_products").update(payload).eq("id",p.offers[j].id))}
   await loadData();renderAll();const newIndex=data.findIndex(x=>x.id===p.id);if(newIndex>=0)openProductEditor(newIndex);toast(j<0?"Variante añadida":"Variante actualizada")
@@ -219,6 +220,7 @@ document.getElementById("add-form").addEventListener("submit",async e=>{
   let p=data.find(x=>norm(x.name)===norm(name)),cat=await ensureCategory(fd.get("category"));
   if(!p){p=await dbResult(sb.from("products").insert({owner_id:currentUser.id,name,category_id:cat.id}).select().single())}
   const store=await ensureSupermarket(fd.get("store")),promo=fd.get("promo"),end=fd.get("promoEnd");
+  if(p&&p.offers.some(o=>o.supermarket_id===store.id))throw new Error("Este producto ya tiene una variante de ese supermercado. Edita la existente desde Gestionar catálogo.");
   const qty=Number(fd.get("quantity"))||null,unit=fd.get("unit")||null,units=Number(fd.get("units"))||1;
   await dbResult(sb.from("store_products").insert({owner_id:currentUser.id,product_id:p.id,supermarket_id:store.id,brand:String(fd.get("brand")||"").trim()||null,package_quantity:qty,package_unit:unit,units_per_pack:units,standard_price:Number(fd.get("price")),promo_price:promo?Number(promo):null,promo_active:!!promo&&(!end||end>=today()),promo_ends_at:end||null}));
   form.reset();await loadData();renderAll();showView("search");document.getElementById("search").value=name;renderProducts();toast("Producto guardado y sincronizado")
