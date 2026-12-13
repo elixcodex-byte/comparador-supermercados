@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f3"><title>Compra Clara · Comparador</title>
+<style>
+:root{--ink:#20271f;--muted:#7a8278;--line:#e7eae3;--paper:#fff;--bg:#f6f7f3;--green:#28794b;--green-bg:#e9f5ec;--lime:#d8f16a;--amber:#9a6412;--amber-bg:#fff4db;--shadow:0 12px 34px rgba(28,42,29,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1440px;margin:auto;min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr)}aside{background:#fff;border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;gap:30px}.brand{display:flex;align-items:center;gap:11px;padding:0 10px}.brand-mark{width:37px;height:37px;border-radius:12px;background:#1f603c;color:#fff;display:grid;place-items:center;font-size:19px}.brand strong{font-size:17px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:1px}.nav-label{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#a1a79e;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#687166;padding:11px 12px;border-radius:10px;text-align:left;display:flex;align-items:center;gap:12px;font-weight:600}.nav button.active{background:#edf5ee;color:#245f3b}.nav .ico{width:19px;text-align:center;font-size:17px}.aside-note{margin-top:auto;border-radius:14px;background:#f4f6ef;padding:15px;color:#657060;font-size:12px}.aside-note b{display:block;color:#344231;font-size:13px;margin-bottom:4px}main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px}.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:#879083}.topline-right{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;background:#58a36b;border-radius:50%}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:25px}.hero h1{font-size:clamp(28px,4vw,39px);line-height:1.08;letter-spacing:-1.6px;margin:7px 0 8px;font-weight:760}.hero p{margin:0;color:var(--muted);font-size:14px}.add-btn{border:0;background:#235e3a;color:#fff;border-radius:11px;padding:12px 17px;font-weight:700;box-shadow:0 5px 12px #245e3a22;white-space:nowrap}.add-btn:hover{background:#194b2d}.search-wrap{position:relative;margin-bottom:17px}.search-wrap span{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:19px;color:#879083}.search{width:100%;height:58px;border:1px solid #e1e6dd;border-radius:14px;padding:0 18px 0 50px;background:#fff;outline:none;box-shadow:var(--shadow);font-size:15px}.search:focus{border-color:#77a984;box-shadow:0 0 0 4px #dceee0}.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 16px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.chip{border:1px solid var(--line);background:#fff;color:#697166;padding:8px 14px;border-radius:30px;font-size:12px;font-weight:650;white-space:nowrap}.chip.active{background:#244f34;color:#fff;border-color:#244f34}.summary{display:flex;align-items:center;justify-content:space-between;margin:9px 0 13px;gap:10px}.summary h2{font-size:17px;margin:0;letter-spacing:-.3px}.summary small{color:var(--muted)}.product-list{display:grid;gap:12px}.product{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 4px 15px #1c2a1d05}.product-head{display:flex;justify-content:space-between;gap:16px;margin-bottom:15px}.product-name{font-size:16px;font-weight:750;letter-spacing:-.3px}.product-meta{font-size:12px;color:var(--muted);margin-top:4px}.product-tag{align-self:flex-start;border-radius:30px;background:#f1f3ee;color:#677064;padding:5px 9px;font-size:10px;font-weight:750;white-space:nowrap}.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:9px}.offer{border:1px solid #edf0ea;border-radius:12px;padding:12px 13px;min-width:0;position:relative}.offer.best{border-color:#b9dfc2;background:var(--green-bg)}.offer-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:750}.best-label{font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--green);font-weight:850}.price-line{display:flex;align-items:baseline;gap:6px;margin:7px 0 2px}.price{font-size:22px;font-weight:800;letter-spacing:-.7px}.price.best-price{color:#1f7543}.unit-price{font-size:11px;color:#758071}.pack-info{font-size:11px;color:#8a9186;margin-top:5px}.promo{display:inline-flex;align-items:center;gap:5px;color:#94620f;background:var(--amber-bg);padding:4px 7px;border-radius:6px;font-size:10px;font-weight:750;margin-top:8px}.regular{font-size:11px;color:#8a7858;margin-top:4px}.empty{padding:42px 20px;text-align:center;background:#fff;border:1px dashed #dce2d8;border-radius:16px;color:var(--muted)}.empty b{display:block;color:var(--ink);margin-bottom:5px}.hint{font-size:11px;color:#98a092;margin-top:17px}.view{display:none}.view.active{display:block}.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.category-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;text-align:left}.category-card .cat-icon{font-size:24px}.category-card b{display:block;margin:10px 0 3px}.category-card small{color:var(--muted)}.form-panel{max-width:700px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700;color:#5d685a}.field input,.field select{height:43px;border:1px solid #dfe5dc;border-radius:9px;padding:0 11px;background:#fff;min-width:0}.field input:focus,.field select:focus{outline:2px solid #d5ead9;border-color:#79a986}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.secondary{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:650}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203c2a;color:#fff;padding:11px 17px;border-radius:10px;box-shadow:var(--shadow);font-size:13px;display:none;z-index:5}.mobile-nav{display:none}
+@media(max-width:850px){.app{grid-template-columns:1fr}aside{display:none}main{padding:23px 20px 92px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;z-index:4}.mobile-nav button{border:0;background:transparent;color:#7a8377;font-size:10px;font-weight:700;display:grid;justify-items:center;gap:3px;padding:4px 12px}.mobile-nav button.active{color:#24613b}.mobile-nav span{font-size:19px}.topline{margin-bottom:24px}.hero{align-items:flex-start}.hero h1{font-size:30px}.add-btn{padding:10px 12px;font-size:12px}.offers{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}
+@media(max-width:520px){main{padding:18px 14px 90px}.hero{display:block}.hero .add-btn{margin-top:16px}.search{height:54px}.product{padding:15px 13px}.offers{grid-template-columns:1fr 1fr;gap:7px}.offer{padding:10px}.price{font-size:20px}.product-head{margin-bottom:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.topline-right{font-size:0}.topline-right .dot{font-size:12px}.summary{align-items:flex-start;flex-direction:column;gap:2px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="brand-mark">↗</div><div><strong>compra clara</strong><small>Tu comparador personal</small></div></div>
+  <div><div class="nav-label">MENÚ</div><nav class="nav">
+    <button class="active" data-view="search"><span class="ico">⌕</span>Comparar precios</button>
+    <button data-view="categories"><span class="ico">▦</span>Categorías</button>
+    <button data-view="add"><span class="ico">＋</span>Añadir producto</button>
+  </nav></div>
+  <div class="aside-note"><b>Una compra más inteligente</b>Compara precios, revisa formatos y detecta cuándo el precio más bajo es una promoción.</div>
+</aside>
+<main>
+  <div class="topline"><div class="eyebrow">COMPARADOR DE SUPERMERCADOS</div><div class="topline-right"><span class="dot"></span> Prototipo visual · Datos de ejemplo</div></div>
+  <section class="view active" id="view-search">
+    <div class="hero"><div><div class="eyebrow">TODO A SIMPLE VISTA</div><h1>Encuentra el mejor precio.</h1><p>Busca un producto y compara lo que cuesta en cada supermercado.</p></div><button class="add-btn" onclick="showView('add')">＋ Añadir producto</button></div>
+    <div class="search-wrap"><span>⌕</span><input id="search" class="search" placeholder="¿Qué estás buscando? Prueba café, fajitas, pizza…" autocomplete="off"></div>
+    <div class="filters" id="filters"></div>
+    <div class="summary"><h2 id="results-title">Productos para comparar</h2><small id="results-count">Datos ficticios de demostración</small></div>
+    <div class="product-list" id="products"></div>
+    <div class="hint">Los precios y productos que ves son inventados para probar el diseño. Todavía no son tus datos del Excel.</div>
+  </section>
+  <section class="view" id="view-categories">
+    <div class="hero"><div><div class="eyebrow">EXPLORAR</div><h1>Categorías.</h1><p>Encuentra productos aunque no recuerdes su nombre exacto.</p></div></div>
+    <div class="category-grid" id="category-grid"></div>
+  </section>
+  <section class="view" id="view-add">
+    <div class="hero"><div><div class="eyebrow">AMPLÍA TU CATÁLOGO</div><h1>Añadir producto.</h1><p>Este formulario es una primera maqueta de la ficha por supermercado.</p></div></div>
+    <div class="form-panel"><form id="add-form"><div class="form-grid">
+      <div class="field full"><label>Nombre del producto genérico</label><input required name="product" placeholder="Ej. Masa de pizza"></div>
+      <div class="field"><label>Categoría</label><select name="category"><option>Alimentación</option><option>Bebidas</option><option>Congelados</option><option>Higiene</option><option>Limpieza</option><option>Otros</option></select></div>
+      <div class="field"><label>Supermercado</label><input required name="store" placeholder="Ej. Lidl"></div>
+      <div class="field"><label>Marca</label><input name="brand" placeholder="Ej. Belbake"></div>
+      <div class="field"><label>Cantidad del envase</label><input name="quantity" type="number" min="0" step="any" placeholder="Ej. 300"></div>
+      <div class="field"><label>Unidad</label><select name="unit"><option value="">Seleccionar</option><option>g</option><option>kg</option><option>ml</option><option>l</option><option>unidad</option></select></div>
+      <div class="field"><label>Unidades por paquete</label><input name="units" type="number" min="1" step="any" value="1"></div>
+      <div class="field"><label>Precio habitual (€)</label><input name="price" type="number" min="0" step=".01" placeholder="0,00"></div>
+      <div class="field"><label>Precio promocional (€) · opcional</label><input name="promo" type="number" min="0" step=".01" placeholder="0,00"></div>
+      <div class="field"><label>Fin de promoción · opcional</label><input name="promoEnd" type="date"></div>
+    </div><div class="form-actions"><button type="button" class="secondary" onclick="showView('search')">Cancelar</button><button class="add-btn" type="submit">Guardar ejemplo</button></div></form></div>
+    <p class="hint">En esta versión, guardar añade el registro solo a esta demostración local. La conexión con Supabase se activará en la siguiente fase.</p>
+  </section>
+</main>
+</div>
+<nav class="mobile-nav">
+  <button class="active" data-view="search"><span>⌕</span>Buscar</button>
+  <button data-view="categories"><span>▦</span>Categorías</button>
+  <button data-view="add"><span>＋</span>Añadir</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const data=[
+ {name:"Masa de pizza",category:"Alimentación",offers:[
+  {store:"Lidl",brand:"Chef Select",pack:"300 g",qty:300,unit:"g",units:1,price:1.8,promo:1.2,promoEnd:"Promoción temporal"},
+  {store:"Mercadona",brand:"Hacendado",pack:"260 g",qty:260,unit:"g",units:1,price:1.8},
+  {store:"Carrefour",brand:"Carrefour",pack:"400 g",qty:400,unit:"g",units:1,price:2.45}]},
+ {name:"Fajitas de trigo",category:"Alimentación",offers:[
+  {store:"Mercadona",brand:"Hacendado",pack:"8 unidades",qty:8,unit:"unidad",units:1,price:2},
+  {store:"Lidl",brand:"Chef Select",pack:"6 unidades",qty:6,unit:"unidad",units:1,price:1.5},
+  {store:"Carrefour",brand:"Old El Paso",pack:"6 unidades",qty:6,unit:"unidad",units:1,price:1.89}]},
+ {name:"Café molido natural",category:"Bebidas",offers:[
+  {store:"Lidl",brand:"Bellarom",pack:"250 g",qty:250,unit:"g",units:1,price:2.79},
+  {store:"Mercadona",brand:"Hacendado",pack:"250 g",qty:250,unit:"g",units:1,price:2.65},
+  {store:"Carrefour",brand:"Carrefour",pack:"250 g",qty:250,unit:"g",units:1,price:2.95}]},
+ {name:"Leche semidesnatada",category:"Bebidas",offers:[
+  {store:"Mercadona",brand:"Hacendado",pack:"1 litro",qty:1,unit:"l",units:1,price:.91},
+  {store:"Lidl",brand:"Milbona",pack:"1 litro",qty:1,unit:"l",units:1,price:.89},
+  {store:"Alcampo",brand:"Auchan",pack:"1 litro",qty:1,unit:"l",units:1,price:.95}]},
+ {name:"Detergente lavadora",category:"Limpieza",offers:[
+  {store:"Carrefour",brand:"Carrefour",pack:"30 lavados",qty:30,unit:"unidad",units:1,price:5.49},
+  {store:"Lidl",brand:"Formil",pack:"25 lavados",qty:25,unit:"unidad",units:1,price:4.29}]},
+ {name:"Yogur natural",category:"Alimentación",offers:[
+  {store:"Mercadona",brand:"Hacendado",pack:"Pack 8 x 125 g",qty:125,unit:"g",units:8,price:1.55},
+  {store:"Lidl",brand:"Milbona",pack:"Pack 8 x 125 g",qty:125,unit:"g",units:8,price:1.49}]}
+];
+const categories=["Todos","Alimentación","Bebidas","Limpieza","Higiene","Congelados","Otros"];
+let activeCategory="Todos";
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const effective=o=>o.promo&&(!o.promoEndDate||new Date(o.promoEndDate)>=new Date())?o.promo:o.price;
+function unitCost(o){const q=(Number(o.qty)||0)*(Number(o.units)||1);if(!q)return null;let base=q;if(o.unit==="g")base=q/1000;if(o.unit==="ml")base=q/1000;return base>0?effective(o)/base:null}
+function money(n){return Number(n).toLocaleString("es-ES",{style:"currency",currency:"EUR"})}
+function unitLabel(o){if(o.unit==="g")return "€/kg";if(o.unit==="ml")return "€/l";if(o.unit==="l")return "€/l";if(o.unit==="kg")return "€/kg";return "€/unidad"}
+function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>'<button class="chip '+(c===activeCategory?'active':'')+'" data-cat="'+c+'">'+c+'</button>').join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderFilters();renderProducts()})}
+function renderProducts(){const q=norm(document.getElementById("search").value);const list=data.filter(p=>(activeCategory==="Todos"||p.category===activeCategory)&&(!q||norm(p.name+" "+p.offers.map(o=>o.brand+" "+o.store).join(" ")).includes(q)));document.getElementById("results-title").textContent=q?'Resultados para «'+document.getElementById("search").value+'»':activeCategory==="Todos"?"Productos para comparar":activeCategory;document.getElementById("results-count").textContent=list.length+" productos";const root=document.getElementById("products");if(!list.length){root.innerHTML='<div class="empty"><b>No hemos encontrado productos</b>Prueba con otra búsqueda o añade un producto nuevo.</div>';return}
+root.innerHTML=list.map(p=>{const ranked=p.offers.map(o=>({...o,unitCost:unitCost(o)}));const comparable=ranked.filter(o=>o.unitCost!==null);const min=comparable.length?Math.min(...comparable.map(o=>o.unitCost)):null;return '<article class="product"><div class="product-head"><div><div class="product-name">'+p.name+'</div><div class="product-meta">'+p.category+' · '+p.offers.length+' supermercados</div></div><span class="product-tag">'+p.category+'</span></div><div class="offers">'+ranked.map(o=>{const best=min!==null&&o.unitCost!==null&&Math.abs(o.unitCost-min)<.00001;const promo=!!o.promo;return '<div class="offer '+(best?'best':'')+'"><div class="offer-top"><span>'+o.store+'</span>'+(best?'<span class="best-label">★ Más barato</span>':'')+'</div><div class="product-meta">'+(o.brand||'Marca sin indicar')+'</div><div class="price-line"><span class="price '+(best?'best-price':'')+'">'+money(effective(o))+'</span></div><div class="unit-price">'+(o.unitCost!==null?money(o.unitCost)+' '+unitLabel(o):'Formato pendiente')+'</div><div class="pack-info">'+(o.pack||'Formato sin indicar')+'</div>'+(promo?'<div class="promo">⚑ Precio promocional</div><div class="regular">Habitual: '+money(o.price)+'</div>':'')+'</div>'}).join("")+'</div></article>'}).join("")}
+function renderCategories(){const counts=categories.slice(1).map(c=>({name:c,count:data.filter(p=>p.category===c).length,icon:({Alimentación:"🥫",Bebidas:"☕",Limpieza:"🧽",Higiene:"🧴",Congelados:"❄️",Otros:"＋"})[c]}));document.getElementById("category-grid").innerHTML=counts.map(c=>'<button class="category-card" data-open-cat="'+c.name+'"><span class="cat-icon">'+c.icon+'</span><b>'+c.name+'</b><small>'+c.count+' productos registrados</small></button>').join("");document.querySelectorAll("[data-open-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.openCat;renderFilters();showView("search");renderProducts()})}
+function showView(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));if(v==="categories")renderCategories();if(v==="search")renderProducts();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+document.getElementById("search").addEventListener("input",renderProducts);
+document.getElementById("add-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);let p=data.find(x=>norm(x.name)===norm(f.get("product")));if(!p){p={name:f.get("product"),category:f.get("category"),offers:[]};data.unshift(p)}const offer={store:f.get("store"),brand:f.get("brand"),qty:Number(f.get("quantity"))||0,unit:f.get("unit"),units:Number(f.get("units"))||1,price:Number(f.get("price"))||0,pack:(f.get("quantity")?f.get("quantity")+" "+f.get("unit"):"Formato pendiente")};if(f.get("promo"))offer.promo=Number(f.get("promo"));if(f.get("promoEnd"))offer.promoEndDate=f.get("promoEnd");p.offers.push(offer);e.target.reset();showView("search");document.getElementById("search").value=f.get("product");renderProducts();const t=document.getElementById("toast");t.textContent="Añadido a la demostración local";t.style.display="block";setTimeout(()=>t.style.display="none",2400)});
+renderFilters();renderProducts();renderCategories();
+</script>
+</body></html>
