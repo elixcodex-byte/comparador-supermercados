@@ -42,6 +42,7 @@
   <section class="view" id="view-manage">
     <div class="hero"><div><div class="eyebrow">TU CATÁLOGO</div><h1>Gestionar productos.</h1><p>Un producto genérico con sus versiones en cada supermercado.</p></div></div>
     <div class="search-wrap"><span>⌕</span><input id="manage-search" class="search" placeholder="Buscar en tu catálogo…" autocomplete="off"></div>
+    <div class="filters" id="manager-filters" aria-label="Filtrar productos por categoría"></div>
     <div id="manager-pagination-top"></div><div class="manager-list" id="manager-list"></div><div id="manager-pagination-bottom"></div>
     <div id="product-editor"></div>
     <p class="hint">Los cambios se guardan en el catálogo compartido y estarán disponibles en todos tus dispositivos.</p>
@@ -74,7 +75,7 @@
 <script>const SUPABASE_URL="https://dorkjnscvtizimyjnmle.supabase.co";
 const SUPABASE_KEY="sb_publishable_z_nk5cO2kjT-bIz9ybKiAg_j6_zimxh";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let data=[],categoryRows=[],supermarketRows=[],activeCategory="Todos",comparisonPage=1,managerPage=1;
+let data=[],categoryRows=[],supermarketRows=[],activeCategory="Todos",managerCategory="Todos",comparisonPage=1,managerPage=1;
 const COMPARISON_PAGE_SIZE=12,MANAGER_PAGE_SIZE=12;
 const categories=["Todos","Alimentación","Bebidas","Limpieza","Higiene","Congelados","Otros"];
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -170,7 +171,11 @@ function renderCategories(){
   document.getElementById("new-category-form").onsubmit=async event=>{event.preventDefault();const name=new FormData(event.currentTarget).get("name").trim();try{await dbResult(sb.from("categories").insert({name}));await loadData();renderAll();toast("Categoría creada")}catch(error){alert("No se ha podido crear la categoría: "+error.message)}};
   manager.querySelectorAll("[data-rename-category]").forEach(button=>button.onclick=async()=>{const row=categoryRows.find(item=>item.id===button.dataset.renameCategory);if(!row)return;const name=prompt("Nuevo nombre para la categoría:",row.name);if(!name||!name.trim())return;try{await dbResult(sb.from("categories").update({name:name.trim()}).eq("id",row.id));await loadData();renderAll();toast("Categoría actualizada")}catch(error){alert("No se ha podido renombrar: "+error.message)}});
   manager.querySelectorAll("[data-delete-category]").forEach(button=>button.onclick=async()=>{const row=categoryRows.find(item=>item.id===button.dataset.deleteCategory);if(!row)return;if(data.some(product=>product.category_id===row.id)||categoryRows.some(child=>child.parent_id===row.id)){alert("No se puede eliminar: hay productos o subcategorías asociados.");return}if(!confirm('¿Eliminar la categoría "'+row.name+'"?'))return;try{await dbResult(sb.from("categories").delete().eq("id",row.id));await loadData();renderAll();toast("Categoría eliminada")}catch(error){alert("No se ha podido eliminar: "+error.message)}});
-}function renderManage(){const q=norm(document.getElementById("manage-search").value),list=data.map((p,i)=>({...p,_i:i})).filter(p=>!q||norm(p.name+" "+p.category+" "+p.offers.map(o=>o.store+" "+o.brand).join(" ")).includes(q)),root=document.getElementById("manager-list");
+}function renderManage(){
+ const q=norm(document.getElementById("manage-search").value),filterCategories=["Todos",...categoryRows.map(row=>row.name)];
+ document.getElementById("manager-filters").innerHTML=filterCategories.map(c=>'<button class="chip '+(c===managerCategory?'active':'')+'" data-manage-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");
+ document.querySelectorAll("[data-manage-cat]").forEach(b=>b.onclick=()=>{managerCategory=b.dataset.manageCat;managerPage=1;renderManage()});
+ const list=data.map((p,i)=>({...p,_i:i})).filter(p=>(managerCategory==="Todos"||p.category===managerCategory)&&(!q||norm(p.name+" "+p.category+" "+p.offers.map(o=>o.store+" "+o.brand).join(" ")).includes(q))),root=document.getElementById("manager-list");
  const pageCount=Math.max(1,Math.ceil(list.length/MANAGER_PAGE_SIZE));managerPage=Math.min(managerPage,pageCount);
  const pager=paginationMarkup("manager",managerPage,pageCount,list.length,MANAGER_PAGE_SIZE);
  document.getElementById("manager-pagination-top").innerHTML=pager;document.getElementById("manager-pagination-bottom").innerHTML=pager;bindPagination("manager");
