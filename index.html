@@ -9,9 +9,40 @@
 @media(max-width:850px){.app{grid-template-columns:1fr}aside{display:none}main{padding:23px 20px 92px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;z-index:4}.mobile-nav button{border:0;background:transparent;color:#7a8377;font-size:10px;font-weight:700;display:grid;justify-items:center;gap:3px;padding:4px 12px}.mobile-nav button.active{color:#24613b}.mobile-nav span{font-size:19px}.topline{margin-bottom:24px}.hero{align-items:flex-start}.hero h1{font-size:30px}.add-btn{padding:10px 12px;font-size:12px}.offers{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}
 @media(max-width:520px){main{padding:18px 14px 90px}.hero{display:block}.hero .add-btn{margin-top:16px}.search{height:54px}.product{padding:15px 13px}.offers{grid-template-columns:1fr 1fr;gap:7px}.offer{padding:10px}.price{font-size:20px}.product-head{margin-bottom:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.topline-right{font-size:0}.topline-right .dot{font-size:12px}.summary{align-items:flex-start;flex-direction:column;gap:2px}}
 </style>
+
+<style>
+#auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.auth-card{width:min(100%,430px);background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--shadow)}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.auth-brand .brand-mark{width:42px;height:42px}
+.auth-card h1{font-size:27px;letter-spacing:-.8px;margin:0 0 7px}.auth-card>p{color:var(--muted);font-size:13px;margin:0 0 22px}
+.auth-card form{display:grid;gap:13px}.auth-card input{height:46px;border:1px solid #dfe5dc;border-radius:9px;padding:0 12px;width:100%}
+.auth-card label{font-size:12px;font-weight:700;color:#5d685a}.auth-card .field{gap:6px}
+.auth-message{font-size:12px;line-height:1.5;color:#596b58;background:#f2f6ef;border-radius:9px;padding:10px 12px;display:none}
+.auth-switch{border:0;background:transparent;color:#28633d;font-size:12px;font-weight:750;padding:12px 0 0}
+#account-bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+#account-email{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#logout-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-weight:700;color:#48634a;font-size:11px}
+@media(max-width:520px){.auth-card{padding:24px 20px}#account-email{max-width:105px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 </head>
 <body>
-<div class="app">
+
+<div id="auth-screen">
+ <div class="auth-card">
+  <div class="auth-brand"><div class="brand-mark">↗</div><div><strong>compra clara</strong><small>Tu comparador personal</small></div></div>
+  <h1 id="auth-title">Entra en tu cuenta.</h1>
+  <p id="auth-subtitle">Accede a tu catálogo desde el móvil y el ordenador con los mismos datos.</p>
+  <form id="auth-form">
+   <div class="field"><label for="auth-email">Correo electrónico</label><input id="auth-email" type="email" autocomplete="email" required placeholder="tu@email.com"></div>
+   <div class="field"><label for="auth-password">Contraseña</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo 8 caracteres"></div>
+   <button class="add-btn" id="auth-submit" type="submit">Entrar</button>
+  </form>
+  <div class="auth-message" id="auth-message"></div>
+  <button class="auth-switch" id="auth-toggle" type="button">¿No tienes cuenta? Crear una cuenta</button>
+ </div>
+</div>
+<div class="app" id="main-app" style="display:none">
 <aside>
   <div class="brand"><div class="brand-mark">↗</div><div><strong>compra clara</strong><small>Tu comparador personal</small></div></div>
   <div><div class="nav-label">MENÚ</div><nav class="nav">
@@ -23,7 +54,7 @@
   <div class="aside-note"><b>Una compra más inteligente</b>Compara precios, revisa formatos y detecta cuándo el precio más bajo es una promoción.</div>
 </aside>
 <main>
-  <div class="topline"><div class="eyebrow">COMPARADOR DE SUPERMERCADOS</div><div class="topline-right"><span class="dot"></span> Prototipo visual · Datos de ejemplo</div></div>
+  <div class="topline"><div class="eyebrow">COMPARADOR DE SUPERMERCADOS</div><div id="account-bar"><span class="dot"></span><span id="account-email"></span><button id="logout-btn" type="button">Salir</button></div></div>
   <section class="view active" id="view-search">
     <div class="hero"><div><div class="eyebrow">TODO A SIMPLE VISTA</div><h1>Encuentra el mejor precio.</h1><p>Busca un producto y compara lo que cuesta en cada supermercado.</p></div><button class="add-btn" onclick="showView('add')">＋ Añadir producto</button></div>
     <div class="search-wrap"><span>⌕</span><input id="search" class="search" placeholder="¿Qué estás buscando? Prueba café, fajitas, pizza…" autocomplete="off"></div>
@@ -41,10 +72,10 @@
     <div class="search-wrap"><span>⌕</span><input id="manage-search" class="search" placeholder="Buscar en tu catálogo…" autocomplete="off"></div>
     <div class="manager-list" id="manager-list"></div>
     <div id="product-editor"></div>
-    <p class="hint">Esta fase es una demostración local. Los cambios se guardan en la vista mientras la página está abierta; la conexión permanente con Supabase llegará después.</p>
+    <p class="hint">Los cambios se guardan en tu cuenta y estarán disponibles en todos tus dispositivos.</p>
   </section>
   <section class="view" id="view-add">
-    <div class="hero"><div><div class="eyebrow">AMPLÍA TU CATÁLOGO</div><h1>Añadir producto.</h1><p>Este formulario es una primera maqueta de la ficha por supermercado.</p></div></div>
+    <div class="hero"><div><div class="eyebrow">AMPLÍA TU CATÁLOGO</div><h1>Añadir producto.</h1><p>Añade una variante a un producto existente o crea un producto genérico nuevo.</p></div></div>
     <div class="form-panel"><form id="add-form"><div class="form-grid">
       <div class="field full"><label>Nombre del producto genérico</label><input required name="product" placeholder="Ej. Masa de pizza"></div>
       <div class="field"><label>Categoría</label><select name="category"><option>Alimentación</option><option>Bebidas</option><option>Congelados</option><option>Higiene</option><option>Limpieza</option><option>Otros</option></select></div>
@@ -56,8 +87,8 @@
       <div class="field"><label>Precio habitual (€)</label><input name="price" type="number" min="0" step=".01" placeholder="0,00"></div>
       <div class="field"><label>Precio promocional (€) · opcional</label><input name="promo" type="number" min="0" step=".01" placeholder="0,00"></div>
       <div class="field"><label>Fin de promoción · opcional</label><input name="promoEnd" type="date"></div>
-    </div><div class="form-actions"><button type="button" class="secondary" onclick="showView('search')">Cancelar</button><button class="add-btn" type="submit">Guardar ejemplo</button></div></form></div>
-    <p class="hint">En esta versión, guardar añade el registro solo a esta demostración local. La conexión con Supabase se activará en la siguiente fase.</p>
+    </div><div class="form-actions"><button type="button" class="secondary" onclick="showView('search')">Cancelar</button><button class="add-btn" type="submit">Guardar producto</button></div></form></div>
+    <p class="hint">Los datos se guardarán en Supabase y se sincronizarán entre tus dispositivos.</p>
   </section>
 </main>
 </div>
@@ -68,78 +99,132 @@
   <button data-view="add"><span>＋</span>Añadir</button>
 </nav>
 <div class="toast" id="toast"></div>
-<script>
-const data=[
- {name:"Masa de pizza",category:"Alimentación",offers:[
-  {store:"Lidl",brand:"Chef Select",pack:"300 g",qty:300,unit:"g",units:1,price:1.8,promo:1.2,promoEnd:"Promoción temporal"},
-  {store:"Mercadona",brand:"Hacendado",pack:"260 g",qty:260,unit:"g",units:1,price:1.8},
-  {store:"Carrefour",brand:"Carrefour",pack:"400 g",qty:400,unit:"g",units:1,price:2.45}]},
- {name:"Fajitas de trigo",category:"Alimentación",offers:[
-  {store:"Mercadona",brand:"Hacendado",pack:"8 unidades",qty:8,unit:"unidad",units:1,price:2},
-  {store:"Lidl",brand:"Chef Select",pack:"6 unidades",qty:6,unit:"unidad",units:1,price:1.5},
-  {store:"Carrefour",brand:"Old El Paso",pack:"6 unidades",qty:6,unit:"unidad",units:1,price:1.89}]},
- {name:"Café molido natural",category:"Bebidas",offers:[
-  {store:"Lidl",brand:"Bellarom",pack:"250 g",qty:250,unit:"g",units:1,price:2.79},
-  {store:"Mercadona",brand:"Hacendado",pack:"250 g",qty:250,unit:"g",units:1,price:2.65},
-  {store:"Carrefour",brand:"Carrefour",pack:"250 g",qty:250,unit:"g",units:1,price:2.95}]},
- {name:"Leche semidesnatada",category:"Bebidas",offers:[
-  {store:"Mercadona",brand:"Hacendado",pack:"1 litro",qty:1,unit:"l",units:1,price:.91},
-  {store:"Lidl",brand:"Milbona",pack:"1 litro",qty:1,unit:"l",units:1,price:.89},
-  {store:"Alcampo",brand:"Auchan",pack:"1 litro",qty:1,unit:"l",units:1,price:.95}]},
- {name:"Detergente lavadora",category:"Limpieza",offers:[
-  {store:"Carrefour",brand:"Carrefour",pack:"30 lavados",qty:30,unit:"unidad",units:1,price:5.49},
-  {store:"Lidl",brand:"Formil",pack:"25 lavados",qty:25,unit:"unidad",units:1,price:4.29}]},
- {name:"Yogur natural",category:"Alimentación",offers:[
-  {store:"Mercadona",brand:"Hacendado",pack:"Pack 8 x 125 g",qty:125,unit:"g",units:8,price:1.55},
-  {store:"Lidl",brand:"Milbona",pack:"Pack 8 x 125 g",qty:125,unit:"g",units:8,price:1.49}]}
-];
+<script>const SUPABASE_URL="https://dorkjnscvtizimyjnmle.supabase.co";
+const SUPABASE_KEY="sb_publishable_z_nk5cO2kjT-bIz9ybKiAg_j6_zimxh";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,data=[],categoryRows=[],supermarketRows=[],activeCategory="Todos",authMode="login",busy=false;
 const categories=["Todos","Alimentación","Bebidas","Limpieza","Higiene","Congelados","Otros"];
-let activeCategory="Todos";
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-const effective=o=>o.promo&&(!o.promoEndDate||new Date(o.promoEndDate)>=new Date())?o.promo:o.price;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const today=()=>new Date().toISOString().slice(0,10);
+function promoActive(o){return !!o.promo&&(!o.promoEndDate||o.promoEndDate>=today())}
+function effective(o){return promoActive(o)?Number(o.promo):Number(o.price)}
 function unitCost(o){const q=(Number(o.qty)||0)*(Number(o.units)||1);if(!q)return null;let base=q;if(o.unit==="g")base=q/1000;if(o.unit==="ml")base=q/1000;return base>0?effective(o)/base:null}
-function money(n){return Number(n).toLocaleString("es-ES",{style:"currency",currency:"EUR"})}
-function unitLabel(o){if(o.unit==="g")return "€/kg";if(o.unit==="ml")return "€/l";if(o.unit==="l")return "€/l";if(o.unit==="kg")return "€/kg";return "€/unidad"}
-function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>'<button class="chip '+(c===activeCategory?'active':'')+'" data-cat="'+c+'">'+c+'</button>').join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderFilters();renderProducts()})}
-function renderProducts(){const q=norm(document.getElementById("search").value);const list=data.filter(p=>(activeCategory==="Todos"||p.category===activeCategory)&&(!q||norm(p.name+" "+p.offers.map(o=>o.brand+" "+o.store).join(" ")).includes(q)));document.getElementById("results-title").textContent=q?'Resultados para «'+document.getElementById("search").value+'»':activeCategory==="Todos"?"Productos para comparar":activeCategory;document.getElementById("results-count").textContent=list.length+" productos";const root=document.getElementById("products");if(!list.length){root.innerHTML='<div class="empty"><b>No hemos encontrado productos</b>Prueba con otra búsqueda o añade un producto nuevo.</div>';return}
-root.innerHTML=list.map(p=>{const ranked=p.offers.map(o=>({...o,unitCost:unitCost(o)}));const comparable=ranked.filter(o=>o.unitCost!==null);const min=comparable.length?Math.min(...comparable.map(o=>o.unitCost)):null;return '<article class="product"><div class="product-head"><div><div class="product-name">'+p.name+'</div><div class="product-meta">'+p.category+' · '+p.offers.length+' supermercados</div></div><span class="product-tag">'+p.category+'</span></div><div class="offers">'+ranked.map(o=>{const best=min!==null&&o.unitCost!==null&&Math.abs(o.unitCost-min)<.00001;const promo=!!o.promo;return '<div class="offer '+(best?'best':'')+'"><div class="offer-top"><span>'+o.store+'</span>'+(best?'<span class="best-label">★ Más barato</span>':'')+'</div><div class="product-meta">'+(o.brand||'Marca sin indicar')+'</div><div class="price-line"><span class="price '+(best?'best-price':'')+'">'+money(effective(o))+'</span></div><div class="unit-price">'+(o.unitCost!==null?money(o.unitCost)+' '+unitLabel(o):'Formato pendiente')+'</div><div class="pack-info">'+(o.pack||'Formato sin indicar')+'</div>'+(promo?'<div class="promo">⚑ Precio promocional</div><div class="regular">Habitual: '+money(o.price)+'</div>':'')+'</div>'}).join("")+'</div></article>'}).join("")}
-function renderCategories(){const counts=categories.slice(1).map(c=>({name:c,count:data.filter(p=>p.category===c).length,icon:({Alimentación:"🥫",Bebidas:"☕",Limpieza:"🧽",Higiene:"🧴",Congelados:"❄️",Otros:"＋"})[c]}));document.getElementById("category-grid").innerHTML=counts.map(c=>'<button class="category-card" data-open-cat="'+c.name+'"><span class="cat-icon">'+c.icon+'</span><b>'+c.name+'</b><small>'+c.count+' productos registrados</small></button>').join("");document.querySelectorAll("[data-open-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.openCat;renderFilters();showView("search");renderProducts()})}
-
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderManage(){
- const q=norm(document.getElementById("manage-search")?.value||"");
- const list=data.map((p,i)=>({...p,_i:i})).filter(p=>!q||norm(p.name+" "+p.category+" "+p.offers.map(o=>o.store+" "+o.brand).join(" ")).includes(q));
- const root=document.getElementById("manager-list");
- root.innerHTML=list.length?list.map(p=>'<article class="manager-card"><div class="manager-card-head"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.category)+' · '+p.offers.length+' supermercados</p></div><button class="edit-btn" data-edit-product="'+p._i+'">Editar ficha completa</button></div>'+p.offers.map((o,j)=>'<div class="variant-row"><div><strong>'+esc(o.store)+'</strong><small>'+esc(o.brand||"Sin marca")+' · '+esc(o.pack||"Formato pendiente")+'</small></div><div style="text-align:right"><strong>'+money(effective(o))+'</strong><small>'+(o.promo?'Promoción activa':'Precio habitual')+'</small></div></div>').join("")+'</article>').join(""):'<div class="empty"><b>No hay productos que coincidan</b>Prueba con otra búsqueda.</div>';
- root.querySelectorAll("[data-edit-product]").forEach(b=>b.onclick=()=>openProductEditor(Number(b.dataset.editProduct)));
+function unitLabel(o){if(o.unit==="g")return "€/kg";if(o.unit==="ml"||o.unit==="l")return "€/l";if(o.unit==="kg")return "€/kg";return "€/unidad"}
+function showMessage(el,msg,isError=false){el.textContent=msg;el.style.display="block";el.style.background=isError?"#fff0ed":"#f2f6ef";el.style.color=isError?"#9a392c":"#596b58"}
+function setAuthBusy(v){busy=v;document.getElementById("auth-submit").disabled=v;document.getElementById("auth-submit").textContent=v?"Un momento…":(authMode==="login"?"Entrar":"Crear cuenta")}
+function setAuthMode(mode){authMode=mode;document.getElementById("auth-title").textContent=mode==="login"?"Entra en tu cuenta.":"Crea tu cuenta.";
+document.getElementById("auth-subtitle").textContent=mode==="login"?"Accede a tu catálogo desde el móvil y el ordenador con los mismos datos.":"Regístrate una sola vez y utiliza la misma cuenta en todos tus dispositivos.";
+document.getElementById("auth-submit").textContent=mode==="login"?"Entrar":"Crear cuenta";
+document.getElementById("auth-password").autocomplete=mode==="login"?"current-password":"new-password";
+document.getElementById("auth-toggle").textContent=mode==="login"?"¿No tienes cuenta? Crear una cuenta":"¿Ya tienes cuenta? Iniciar sesión";
+document.getElementById("auth-message").style.display="none"}
+document.getElementById("auth-toggle").onclick=()=>setAuthMode(authMode==="login"?"signup":"login");
+document.getElementById("auth-form").onsubmit=async e=>{
+ e.preventDefault();if(busy)return;setAuthBusy(true);
+ const email=document.getElementById("auth-email").value.trim(),password=document.getElementById("auth-password").value;
+ const box=document.getElementById("auth-message");
+ try{
+  if(authMode==="login"){
+   const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+  }else{
+   const {data:result,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(result.session){await handleSession(result.session)}
+   else{showMessage(box,"Te hemos enviado un correo para confirmar tu cuenta. Abre el mensaje y después vuelve aquí para iniciar sesión. Revisa también la carpeta de spam.");}
+  }
+ }catch(err){showMessage(box,authError(err),true)}
+ finally{setAuthBusy(false)}
+};
+function authError(err){const m=String(err?.message||"");if(/invalid login credentials/i.test(m))return "El correo o la contraseña no son correctos.";if(/user already registered/i.test(m))return "Ese correo ya tiene una cuenta. Inicia sesión.";if(/password should be at least/i.test(m))return "La contraseña debe tener al menos 8 caracteres.";if(/email not confirmed/i.test(m))return "Confirma tu correo desde el mensaje que te enviamos antes de iniciar sesión.";return m||"No se ha podido completar la operación."}
+document.getElementById("logout-btn").onclick=async()=>{await sb.auth.signOut();};
+async function handleSession(session){
+ if(!session?.user){currentUser=null;document.getElementById("main-app").style.display="none";document.querySelector(".mobile-nav").style.display="none";document.getElementById("auth-screen").style.display="grid";return}
+ currentUser=session.user;document.getElementById("auth-screen").style.display="none";document.getElementById("main-app").style.display="grid";document.querySelector(".mobile-nav").style.display="";
+ document.getElementById("account-email").textContent=currentUser.email||"Cuenta";
+ try{await loadData();renderAll()}catch(err){alert("No se han podido cargar tus datos: "+err.message)}
 }
+sb.auth.onAuthStateChange((_event,session)=>{queueMicrotask(()=>handleSession(session))});
+(async()=>{const {data:{session}}=await sb.auth.getSession();await handleSession(session)})();
+async function dbResult(q){const {data,error}=await q;if(error)throw error;return data}
+async function loadData(){
+ const [cats,stores,products,offers]=await Promise.all([
+  dbResult(sb.from("categories").select("*").order("sort_order").order("name")),
+  dbResult(sb.from("supermarkets").select("*").order("sort_order").order("name")),
+  dbResult(sb.from("products").select("*").order("name")),
+  dbResult(sb.from("store_products").select("*").order("created_at"))
+ ]);
+ categoryRows=cats;supermarketRows=stores;
+ const catMap=new Map(cats.map(x=>[x.id,x.name])),storeMap=new Map(stores.map(x=>[x.id,x.name]));
+ data=products.map(p=>({id:p.id,name:p.name,category:catMap.get(p.category_id)||"Otros",category_id:p.category_id,offers:offers.filter(o=>o.product_id===p.id).map(o=>({
+  id:o.id,supermarket_id:o.supermarket_id,store:storeMap.get(o.supermarket_id)||"Supermercado",brand:o.brand||"",qty:Number(o.package_quantity)||0,unit:o.package_unit||"",units:Number(o.units_per_pack)||1,price:Number(o.standard_price)||0,previousPrice:o.previous_price==null?null:Number(o.previous_price),promo:o.promo_active&&o.promo_price!=null?Number(o.promo_price):null,promoEndDate:o.promo_ends_at||"",pack:formatPack(o)
+ }))}));
+}
+function formatPack(o){if(o.package_quantity==null)return "";const q=Number(o.package_quantity),unit=o.package_unit||"";return (Number(o.units_per_pack)>1?"Pack "+o.units_per_pack+" × ":"")+q+" "+unit}
+async function ensureCategory(name){
+ const n=String(name||"Otros").trim()||"Otros";let row=categoryRows.find(x=>norm(x.name)===norm(n));if(row)return row;
+ row=await dbResult(sb.from("categories").insert({owner_id:currentUser.id,name:n}).select().single());categoryRows.push(row);return row;
+}
+async function ensureSupermarket(name){
+ const n=String(name||"").trim();if(!n)throw new Error("Indica el supermercado.");
+ let row=supermarketRows.find(x=>norm(x.name)===norm(n));if(row)return row;
+ row=await dbResult(sb.from("supermarkets").insert({owner_id:currentUser.id,name:n}).select().single());supermarketRows.push(row);return row;
+}
+async function renderAll(){renderFilters();renderProducts();renderCategories();renderManage()}
+function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>'<button class="chip '+(c===activeCategory?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderFilters();renderProducts()})}
+function renderProducts(){
+ const q=norm(document.getElementById("search").value),list=data.filter(p=>(activeCategory==="Todos"||p.category===activeCategory)&&(!q||norm(p.name+" "+p.offers.map(o=>o.brand+" "+o.store).join(" ")).includes(q)));
+ document.getElementById("results-title").textContent=q?'Resultados para «'+document.getElementById("search").value+'»':activeCategory==="Todos"?"Productos para comparar":activeCategory;
+ document.getElementById("results-count").textContent=list.length+" productos";const root=document.getElementById("products");
+ if(!list.length){root.innerHTML='<div class="empty"><b>No hay productos que coincidan</b>Añade uno nuevo desde el catálogo.</div>';return}
+ root.innerHTML=list.map(p=>{const ranked=p.offers.map(o=>({...o,unitCost:unitCost(o)})),comparable=ranked.filter(o=>o.unitCost!==null),min=comparable.length?Math.min(...comparable.map(o=>o.unitCost)):null;
+ return '<article class="product"><div class="product-head"><div><div class="product-name">'+esc(p.name)+'</div><div class="product-meta">'+esc(p.category)+' · '+p.offers.length+' supermercados</div></div><span class="product-tag">'+esc(p.category)+'</span></div><div class="offers">'+ranked.map(o=>{const best=min!==null&&o.unitCost!==null&&Math.abs(o.unitCost-min)<.00001,promo=promoActive(o);
+ return '<div class="offer '+(best?'best':'')+'"><div class="offer-top"><span>'+esc(o.store)+'</span>'+(best?'<span class="best-label">★ Más barato</span>':'')+'</div><div class="product-meta">'+esc(o.brand||"Marca sin indicar")+'</div><div class="price-line"><span class="price '+(best?'best-price':'')+'">'+money(effective(o))+'</span></div><div class="unit-price">'+(o.unitCost!==null?money(o.unitCost)+' '+unitLabel(o):'Formato pendiente')+'</div><div class="pack-info">'+esc(o.pack||"Formato sin indicar")+'</div>'+(promo?'<div class="promo">⚑ Precio promocional</div><div class="regular">Habitual: '+money(o.price)+'</div>':'')+(o.previousPrice!==null?'<div class="regular">Precio habitual anterior: '+money(o.previousPrice)+'</div>':'')+'</div>'
+ }).join("")+'</div></article>'}).join("")
+}
+function renderCategories(){const counts=categories.slice(1).map(c=>({name:c,count:data.filter(p=>p.category===c).length,icon:({Alimentación:"🥫",Bebidas:"☕",Limpieza:"🧽",Higiene:"🧴",Congelados:"❄️",Otros:"＋"})[c]}));
+ document.getElementById("category-grid").innerHTML=counts.map(c=>'<button class="category-card" data-open-cat="'+esc(c.name)+'"><span class="cat-icon">'+c.icon+'</span><b>'+esc(c.name)+'</b><small>'+c.count+' productos registrados</small></button>').join("");
+ document.querySelectorAll("[data-open-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.openCat;renderFilters();showView("search");renderProducts()})}
+function renderManage(){const q=norm(document.getElementById("manage-search").value),list=data.map((p,i)=>({...p,_i:i})).filter(p=>!q||norm(p.name+" "+p.category+" "+p.offers.map(o=>o.store+" "+o.brand).join(" ")).includes(q)),root=document.getElementById("manager-list");
+ root.innerHTML=list.length?list.map(p=>'<article class="manager-card"><div class="manager-card-head"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.category)+' · '+p.offers.length+' supermercados</p></div><button class="edit-btn" data-edit-product="'+p._i+'">Editar ficha completa</button></div>'+p.offers.map(o=>'<div class="variant-row"><div><strong>'+esc(o.store)+'</strong><small>'+esc(o.brand||"Sin marca")+' · '+esc(o.pack||"Formato pendiente")+'</small></div><div style="text-align:right"><strong>'+money(effective(o))+'</strong><small>'+(promoActive(o)?"Promoción activa":"Precio habitual")+'</small></div></div>').join("")+'</article>').join(""):'<div class="empty"><b>Tu catálogo está vacío</b>Añade tu primer producto y aparecerá aquí.</div>';
+ root.querySelectorAll("[data-edit-product]").forEach(b=>b.onclick=()=>openProductEditor(Number(b.dataset.editProduct)))}
 function openProductEditor(index){
- const p=data[index];if(!p)return;
- const root=document.getElementById("product-editor");
- const catOpts=["Alimentación","Bebidas","Congelados","Higiene","Limpieza","Otros"];
- root.innerHTML='<div class="detail-panel"><div class="manager-card-head"><div><h2>Ficha de '+esc(p.name)+'</h2><p>Modifica el producto genérico y cada variante por separado.</p></div><button class="secondary" id="close-editor">Cerrar</button></div><form id="generic-edit" class="form-grid"><div class="field"><label>Nombre genérico</label><input name="name" required value="'+esc(p.name)+'"></div><div class="field"><label>Categoría</label><select name="category">'+catOpts.map(c=>'<option '+(p.category===c?'selected':'')+'>'+c+'</option>').join("")+'</select></div><div class="field full" style="display:flex;justify-content:flex-end"><button class="add-btn">Guardar datos generales</button></div></form><div class="section-heading"><h3>Versiones por supermercado ('+p.offers.length+')</h3></div><div id="variant-editors">'+p.offers.map((o,j)=>variantEditor(o,j)).join("")+'</div><div class="section-heading"><h3>Añadir otro supermercado</h3></div><div id="new-variant">'+variantEditor({store:"",brand:"",pack:"",qty:"",unit:"",units:1,price:"",promo:"",promoEndDate:""},-1)+'</div><div class="manager-actions"><button class="add-btn" id="add-variant">＋ Añadir supermercado</button></div></div>';
- document.getElementById("close-editor").onclick=()=>{root.innerHTML=""};
- document.getElementById("generic-edit").onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);p.name=fd.get("name").trim();p.category=fd.get("category");renderManage();openProductEditor(index);renderProducts();renderCategories();};
+ const p=data[index];if(!p)return;const root=document.getElementById("product-editor"),catOpts=categories.slice(1);
+ root.innerHTML='<div class="detail-panel"><div class="manager-card-head"><div><h2>Ficha de '+esc(p.name)+'</h2><p>Modifica el producto genérico y cada variante por separado.</p></div><button class="secondary" id="close-editor">Cerrar</button></div><form id="generic-edit" class="form-grid"><div class="field"><label>Nombre genérico</label><input name="name" required value="'+esc(p.name)+'"></div><div class="field"><label>Categoría</label><select name="category">'+catOpts.map(c=>'<option '+(p.category===c?'selected':'')+'>'+esc(c)+'</option>').join("")+'</select></div><div class="field full" style="display:flex;justify-content:flex-end"><button class="add-btn">Guardar datos generales</button></div></form><div class="section-heading"><h3>Versiones por supermercado ('+p.offers.length+')</h3></div><div id="variant-editors">'+p.offers.map((o,j)=>variantEditor(o,j)).join("")+'</div><div class="section-heading"><h3>Añadir otro supermercado</h3></div><div id="new-variant">'+variantEditor({store:"",brand:"",pack:"",qty:"",unit:"",units:1,price:"",promo:"",promoEndDate:""},-1)+'</div><div class="manager-actions"><button class="add-btn" id="add-variant" type="button">＋ Añadir supermercado</button></div></div>';
+ document.getElementById("close-editor").onclick=()=>root.innerHTML="";
+ document.getElementById("generic-edit").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{const cat=await ensureCategory(fd.get("category"));await dbResult(sb.from("products").update({name:fd.get("name").trim(),category_id:cat.id}).eq("id",p.id));await loadData();renderAll();openProductEditor(index);toast("Ficha actualizada")}catch(err){alert("No se ha podido guardar: "+err.message)}};
  root.querySelectorAll("[data-save-variant]").forEach(b=>b.onclick=()=>saveVariant(index,Number(b.dataset.saveVariant)));
- document.getElementById("add-variant").onclick=()=>saveVariant(index,-1);
+ document.getElementById("add-variant").onclick=()=>saveVariant(index,-1)
 }
-function variantEditor(o,j){
- const v=j<0?"new":String(j);
- return '<div class="variant-editor"><h3>'+(j<0?'Nueva variante':esc(o.store||"Supermercado"))+'</h3><form class="form-grid" data-variant-form="'+v+'"><div class="field"><label>Supermercado</label><input name="store" required value="'+esc(o.store)+'" placeholder="Ej. Lidl"></div><div class="field"><label>Marca</label><input name="brand" value="'+esc(o.brand)+'"></div><div class="field"><label>Formato mostrado</label><input name="pack" value="'+esc(o.pack)+'" placeholder="Ej. 8 unidades"></div><div class="field"><label>Cantidad numérica</label><input name="qty" type="number" min="0" step="any" value="'+esc(o.qty)+'"></div><div class="field"><label>Unidad</label><select name="unit"><option value="">Sin unidad</option>'+["g","kg","ml","l","unidad"].map(u=>'<option '+(o.unit===u?'selected':'')+'>'+u+'</option>').join("")+'</select></div><div class="field"><label>Unidades por paquete</label><input name="units" type="number" min="1" step="any" value="'+esc(o.units||1)+'"></div><div class="field"><label>Precio habitual (€)</label><input name="price" type="number" min="0" step=".01" required value="'+esc(o.price)+'"></div><div class="field"><label>Precio promocional (€)</label><input name="promo" type="number" min="0" step=".01" value="'+esc(o.promo)+'"></div><div class="field"><label>Fin de promoción</label><input name="promoEndDate" type="date" value="'+esc(o.promoEndDate)+'"></div><div class="field full" style="display:flex;justify-content:flex-end"><button type="button" class="add-btn" data-save-variant="'+j+'">'+(j<0?'Añadir variante':'Guardar variante')+'</button></div></form></div>';
+function variantEditor(o,j){const v=j<0?"new":String(j);return '<div class="variant-editor"><h3>'+(j<0?"Nueva variante":esc(o.store||"Supermercado"))+'</h3><form class="form-grid" data-variant-form="'+v+'"><div class="field"><label>Supermercado</label><input name="store" required value="'+esc(o.store)+'" placeholder="Ej. Lidl"></div><div class="field"><label>Marca</label><input name="brand" value="'+esc(o.brand)+'"></div><div class="field"><label>Formato mostrado</label><input name="pack" value="'+esc(o.pack)+'" placeholder="Ej. 8 unidades"></div><div class="field"><label>Cantidad numérica</label><input name="qty" type="number" min="0" step="any" value="'+esc(o.qty)+'"></div><div class="field"><label>Unidad</label><select name="unit"><option value="">Sin unidad</option>'+["g","kg","ml","l","unidad"].map(u=>'<option value="'+u+'" '+(o.unit===u?'selected':'')+'>'+u+'</option>').join("")+'</select></div><div class="field"><label>Unidades por paquete</label><input name="units" type="number" min="1" step="any" value="'+esc(o.units||1)+'"></div><div class="field"><label>Precio habitual (€)</label><input name="price" type="number" min="0" step=".01" required value="'+esc(o.price)+'"></div><div class="field"><label>Precio promocional (€)</label><input name="promo" type="number" min="0" step=".01" value="'+esc(o.promo??"")+'"></div><div class="field"><label>Fin de promoción</label><input name="promoEndDate" type="date" value="'+esc(o.promoEndDate)+'"></div><div class="field full" style="display:flex;justify-content:flex-end"><button type="button" class="add-btn" data-save-variant="'+j+'">'+(j<0?"Añadir variante":"Guardar variante")+'</button></div></form></div>'}
+async function saveVariant(index,j){
+ const p=data[index],form=document.querySelector('[data-variant-form="'+(j<0?"new":j)+'"]');if(!form.reportValidity())return;const fd=new FormData(form);
+ try{
+  const store=await ensureSupermarket(fd.get("store")),promo=fd.get("promo"),end=fd.get("promoEndDate");
+  const payload={owner_id:currentUser.id,product_id:p.id,supermarket_id:store.id,brand:fd.get("brand").trim()||null,package_quantity:Number(fd.get("qty"))||null,package_unit:fd.get("unit")||null,units_per_pack:Number(fd.get("units"))||1,standard_price:Number(fd.get("price")),promo_price:promo?Number(promo):null,promo_active:!!promo&&(!end||end>=today()),promo_ends_at:end||null};
+  if(j<0)await dbResult(sb.from("store_products").insert(payload));else{delete payload.owner_id;delete payload.product_id;await dbResult(sb.from("store_products").update(payload).eq("id",p.offers[j].id))}
+  await loadData();renderAll();const newIndex=data.findIndex(x=>x.id===p.id);if(newIndex>=0)openProductEditor(newIndex);toast(j<0?"Variante añadida":"Variante actualizada")
+ }catch(err){alert("No se ha podido guardar la variante: "+err.message)}
 }
-function saveVariant(index,j){
- const p=data[index];const form=document.querySelector('[data-variant-form="'+(j<0?"new":j)+'"]');if(!form.reportValidity())return;
- const fd=new FormData(form);const o={store:fd.get("store").trim(),brand:fd.get("brand").trim(),pack:fd.get("pack").trim(),qty:Number(fd.get("qty"))||0,unit:fd.get("unit"),units:Number(fd.get("units"))||1,price:Number(fd.get("price"))||0};
- if(fd.get("promo"))o.promo=Number(fd.get("promo"));if(fd.get("promoEndDate"))o.promoEndDate=fd.get("promoEndDate");
- if(j<0)p.offers.push(o);else p.offers[j]=o;
- renderManage();openProductEditor(index);renderProducts();renderCategories();
-}
-
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
 function showView(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));if(v==="categories")renderCategories();if(v==="search")renderProducts();if(v==="manage")renderManage();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.getElementById("search").addEventListener("input",renderProducts);
 document.getElementById("manage-search").addEventListener("input",renderManage);
-document.getElementById("add-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);let p=data.find(x=>norm(x.name)===norm(f.get("product")));if(!p){p={name:f.get("product"),category:f.get("category"),offers:[]};data.unshift(p)}const offer={store:f.get("store"),brand:f.get("brand"),qty:Number(f.get("quantity"))||0,unit:f.get("unit"),units:Number(f.get("units"))||1,price:Number(f.get("price"))||0,pack:(f.get("quantity")?f.get("quantity")+" "+f.get("unit"):"Formato pendiente")};if(f.get("promo"))offer.promo=Number(f.get("promo"));if(f.get("promoEnd"))offer.promoEndDate=f.get("promoEnd");p.offers.push(offer);e.target.reset();showView("search");document.getElementById("search").value=f.get("product");renderProducts();const t=document.getElementById("toast");t.textContent="Añadido a la demostración local";t.style.display="block";setTimeout(()=>t.style.display="none",2400)});
-renderFilters();renderProducts();renderCategories();renderManage();
+document.getElementById("add-form").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,fd=new FormData(form),name=String(fd.get("product")||"").trim();if(!name)return;
+ const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Guardando…";
+ try{
+  let p=data.find(x=>norm(x.name)===norm(name)),cat=await ensureCategory(fd.get("category"));
+  if(!p){p=await dbResult(sb.from("products").insert({owner_id:currentUser.id,name,category_id:cat.id}).select().single())}
+  const store=await ensureSupermarket(fd.get("store")),promo=fd.get("promo"),end=fd.get("promoEnd");
+  const qty=Number(fd.get("quantity"))||null,unit=fd.get("unit")||null,units=Number(fd.get("units"))||1;
+  await dbResult(sb.from("store_products").insert({owner_id:currentUser.id,product_id:p.id,supermarket_id:store.id,brand:String(fd.get("brand")||"").trim()||null,package_quantity:qty,package_unit:unit,units_per_pack:units,standard_price:Number(fd.get("price")),promo_price:promo?Number(promo):null,promo_active:!!promo&&(!end||end>=today()),promo_ends_at:end||null}));
+  form.reset();await loadData();renderAll();showView("search");document.getElementById("search").value=name;renderProducts();toast("Producto guardado y sincronizado")
+ }catch(err){alert("No se ha podido guardar el producto: "+err.message)}
+ finally{btn.disabled=false;btn.textContent="Guardar producto"}
+});
+function renderAll(){renderFilters();renderProducts();renderCategories();renderManage()}
 </script>
 </body></html>
