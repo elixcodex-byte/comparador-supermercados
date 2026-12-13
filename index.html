@@ -105,13 +105,21 @@ async function loadData(){
 }
 function formatPack(o){if(o.package_quantity==null)return "";const q=Number(o.package_quantity),unit=o.package_unit||"";return (Number(o.units_per_pack)>1?"Pack "+o.units_per_pack+" × ":"")+q+" "+unit}
 async function ensureCategory(name){
- const n=String(name||"Otros").trim()||"Otros";let row=categoryRows.find(x=>norm(x.name)===norm(n));if(row)return row;
- row=await dbResult(sb.from("categories").insert({name:n}).select().single());categoryRows.push(row);return row;
+ const n=String(name||"Otros").trim()||"Otros";
+ let row=categoryRows.find(x=>norm(x.name)===norm(n));if(row)return row;
+ const inserted=await dbResult(sb.from("categories").upsert({name:n},{onConflict:"name",ignoreDuplicates:true}).select().maybeSingle());
+ row=inserted||await dbResult(sb.from("categories").select("*").eq("name",n).single());
+ if(!categoryRows.some(x=>x.id===row.id))categoryRows.push(row);
+ if(!categories.some(x=>norm(x)===norm(row.name)))categories.push(row.name);
+ return row;
 }
 async function ensureSupermarket(name){
  const n=String(name||"").trim();if(!n)throw new Error("Indica el supermercado.");
  let row=supermarketRows.find(x=>norm(x.name)===norm(n));if(row)return row;
- row=await dbResult(sb.from("supermarkets").insert({name:n}).select().single());supermarketRows.push(row);return row;
+ const inserted=await dbResult(sb.from("supermarkets").upsert({name:n},{onConflict:"name",ignoreDuplicates:true}).select().maybeSingle());
+ row=inserted||await dbResult(sb.from("supermarkets").select("*").eq("name",n).single());
+ if(!supermarketRows.some(x=>x.id===row.id))supermarketRows.push(row);
+ return row;
 }
 async function renderAll(){renderFilters();renderProducts();renderCategories();renderManage()}
 function renderFilters(){document.getElementById("filters").innerHTML=categories.map(c=>'<button class="chip '+(c===activeCategory?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderFilters();renderProducts()})}
@@ -159,14 +167,23 @@ document.getElementById("add-form").addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget,fd=new FormData(form),name=String(fd.get("product")||"").trim();if(!name)return;
  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Guardando…";
  try{
-  let p=data.find(x=>norm(x.name)===norm(name)),cat=await ensureCategory(fd.get("category"));
-  if(!p){p=await dbResult(sb.from("products").insert({name,category_id:cat.id}).select().single())}
-  const store=await ensureSupermarket(fd.get("store")),promo=fd.get("promo"),end=fd.get("promoEnd");
-  if(p&&p.offers.some(o=>o.supermarket_id===store.id))throw new Error("Este producto ya tiene una variante de ese supermercado. Edita la existente desde Gestionar catálogo.");
+  const cat=await ensureCategory(fd.get("category"));
+  const store=await ensureSupermarket(fd.get("store"));
+  const promo=String(fd.get("promo")||"").trim(),end=String(fd.get("promoEnd")||"").trim();
   const qty=Number(fd.get("quantity"))||null,unit=fd.get("unit")||null,units=Number(fd.get("units"))||1;
-  await dbResult(sb.from("store_products").insert({product_id:p.id,supermarket_id:store.id,brand:String(fd.get("brand")||"").trim()||null,package_quantity:qty,package_unit:unit,units_per_pack:units,standard_price:Number(fd.get("price")),promo_price:promo?Number(promo):null,promo_active:!!promo&&(!end||end>=today()),promo_ends_at:end||null}));
-  form.reset();await loadData();renderAll();showView("search");document.getElementById("search").value=name;renderProducts();toast("Producto guardado y sincronizado")
- }catch(err){alert("No se ha podido guardar el producto: "+err.message)}
+  await dbResult(sb.rpc("add_catalog_variant",{
+   p_name:name,p_category_id:cat.id,p_supermarket_id:store.id,
+   p_brand:String(fd.get("brand")||"").trim()||null,
+   p_package_quantity:qty,p_package_unit:unit,p_units_per_pack:units,
+   p_standard_price:Number(fd.get("price")),p_promo_price:promo?Number(promo):null,
+   p_promo_starts_at:null,p_promo_ends_at:end||null
+  }));
+  form.reset();await loadData();renderAll();showView("search");document.getElementById("search").value=name;renderProducts();toast("Producto guardado y sincronizado");
+ }catch(err){
+  const msg=String(err.message||err);
+  if(msg.includes("VARIANT_ALREADY_EXISTS"))alert("Este producto ya tiene una variante de ese supermercado. No se ha creado ningún duplicado. Puedes modificarla desde Gestionar catálogo.");
+  else alert("No se ha podido guardar el producto: "+msg);
+ }
  finally{btn.disabled=false;btn.textContent="Guardar producto"}
 });
 function renderAll(){renderFilters();renderProducts();renderCategories();renderManage()}
