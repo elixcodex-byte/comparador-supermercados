@@ -194,6 +194,6 @@ document.getElementById("add-form").addEventListener("submit",async e=>{
  }
  finally{btn.disabled=false;btn.textContent="Guardar producto"}
 });
-function renderAll(){renderFilters();renderProducts();renderCategories();renderManage()}
+function renderAll(){const categorySelect=document.querySelector('#add-form select[name="category"]');if(categorySelect){const selected=categorySelect.value;categorySelect.innerHTML=categoryRows.map(row=>'<option value="'+esc(row.name)+'">'+esc(row.name)+'</option>').join("");if(categoryRows.some(row=>row.name===selected))categorySelect.value=selected}renderFilters();renderProducts();renderCategories();renderManage()}
 </script>
 </body></html>
